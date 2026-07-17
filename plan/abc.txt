@@ -1,0 +1,50 @@
+Step-by-Step Implementation Plan: Optional Profile Fields for Users
+
+1. **Database Schema**
+   - Ensure all optional profile fields exist in the `users` table (first_name, last_name, avatar, bio, phone, department, position, location, website, social_links, preferences).
+   - If not, run a migration to add them (as previously described).
+
+2. **User Creation (Super Admin)**
+   - In the user creation form (frontend), only require: ID, username, password, email, job details.
+   - All other profile fields should be optional and can be left blank.
+   - Backend user creation endpoint should accept only the required fields; optional fields default to NULL or empty.
+
+3. **User Profile Editing (Self-Service)**
+   - When a user logs in, they can go to their profile page.
+   - The profile page fetches all profile fields (including optional ones) from `/api/profile/me`.
+   - The user can fill in or update any optional field (first_name, last_name, avatar, etc.) and save changes.
+   - The backend `/api/profile/me` PUT endpoint should update only the fields provided, leaving others unchanged if not present in the request.
+
+4. **Frontend Form Handling**
+   - On the profile page, all optional fields should be editable, but not required.
+   - Use sensible defaults (empty string, null, or default preferences) if a field is not set.
+   - Show a clear UI that these fields are optional.
+
+5. **Validation**
+   - Only validate required fields on user creation (by super admin).
+   - For profile editing, validate only the fields the user is trying to update (e.g., phone format, website URL if provided).
+
+6. **Testing**
+   - Test user creation as super admin: create a user with only required fields.
+   - Test logging in as the new user: go to profile, update optional fields, and save.
+   - Test that leaving optional fields blank does not cause errors.
+
+7. **Documentation**
+   - Update user/admin documentation to clarify which fields are required and which are optional at each stage.
+
+---
+
+This plan ensures that user creation is simple for the super admin, and users have full control over their optional profile information after logging in.
+
+---
+
+**Documentation: Required vs Optional Profile Fields**
+
+- When super admin creates a user:
+  - **Required:** username, password, employee_id, (optionally: email, job_description)
+  - **Optional:** first_name, last_name, avatar, bio, phone, department, position, location, website, social_links, preferences
+
+- When user edits their own profile:
+  - **All fields are optional** (user can fill in or leave blank any profile field)
+
+This ensures a simple user creation process for admins, and full flexibility for users to manage their own profile details.

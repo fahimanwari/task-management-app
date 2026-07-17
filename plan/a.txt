@@ -1,0 +1,62 @@
+1. Message List & Virtualization
+You already have a threshold for message virtualization, but consider using a library like react-window or react-virtualized for efficient rendering of long message lists.
+Add smooth auto-scroll to the latest message, but only if the user is at the bottom (avoid disrupting when reading history).
+
+
+2. Message Input & Sending
+Add support for multi-line input (textarea that expands with content).
+Allow sending messages with Ctrl+Enter (or Cmd+Enter on Mac).
+Show a subtle animation or feedback when a message is sent successfully.
+
+3. File Uploads
+Show file previews (thumbnails for images, icons for other types) before sending.
+Display upload progress as a progress bar overlay on the file preview.
+Allow drag-and-drop anywhere in the chat area, not just on the input.
+
+
+
+4. Message Actions
+Add hover actions for each message: reply, edit, delete, pin, copy, etc.
+Show timestamps and sender info more clearly, with tooltips for exact time.
+Support message reactions (emojis) for quick feedback.
+
+
+
+
+5. Notifications & Mentions
+Highlight messages where the user is mentioned.
+Add a notification badge or sound for new messages when the chat is not focused.
+Allow users to mute/unmute chat notifications.
+
+
+
+
+
+6. Presence & Typing Indicators
+Show a list of online members and their status (active, away, typing).
+Make the typing indicator more prominent and support multiple users typing.
+
+
+
+
+7. Accessibility & Responsiveness
+Ensure keyboard navigation for all actions (tab, enter, arrow keys).
+Use ARIA roles and labels for screen readers.
+Make the chat fully responsive for mobile devices (swipe gestures, adaptive layout).
+
+
+
+
+8. UI Polish
+Use avatars for users (initials or profile pictures).
+Add subtle animations for new messages, message edits, and deletions.
+Use a modern color palette and consistent spacing for a clean look.
+
+
+
+
+
+
+9. Performance
+Debounce search and input events to avoid excessive re-renders.
+Lazy-load older messages as the user scrolls up (infinite scroll).

@@ -1,0 +1,82 @@
+# ═══════════════════════════════════════════════════════════════════════════
+#  Task Management System — Docker deployment
+#
+#  بالا آوردن:   docker compose up -d --build   (یا: bash docker-up.sh)
+#  خاموش کردن:  docker compose down             (یا: bash docker-down.sh)
+#  مرورگر:      http://SERVER_IP:8080  (پورت در فایل .env قابل تغییر است)
+#
+#  فقط پورت فرانت (nginx) به بیرون باز است؛ backend و دیتابیس داخلی‌اند.
+# ═══════════════════════════════════════════════════════════════════════════
+
+services:
+  db:
+    # نسخهٔ دبیان (نه alpine) — روی کرنل قدیمی CentOS 7 (3.10)، postgres:18-alpine
+    # با خطای "Operation not permitted" کرش می‌کرد (ناسازگاری musl/کرنل)
+    image: postgres:18
+    container_name: task_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-task_system}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD را در فایل .env تنظیم کنید}
+    volumes:
+      # PG18 چیدمان جدید دارد: mount روی /var/lib/postgresql (نه .../data)
+      - pgdata:/var/lib/postgresql
+      # فقط بار اول (وقتی volume خالی است) اجرا می‌شود: schema + داده‌های فعلی
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-task_system}"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  backend:
+    build: ./backend
+    container_name: task_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3002
+      # اتصال دیتابیس — نام سرویس db داخل شبکه Docker
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: ${POSTGRES_DB:-task_system}
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-task_system}
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      # امنیت
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET را در فایل .env تنظیم کنید}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      # ترافیک مرورگر از طریق nginx همین پروژه می‌آید (same-origin)
+      CORS_ALLOW_ALL: "true"
+      # روی HTTP معمولی باید false باشد؛ پشت HTTPS آن را true کنید
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # ایمیل (اختیاری)
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      # فایل‌های آپلودی (آواتار، ضمیمه‌ها) — با کپی کردن پوشه پروژه به سرور، منتقل می‌شوند
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build: ./frontend
+    container_name: task_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${APP_PORT:-8080}:80"
+
+volumes:
+  pgdata:

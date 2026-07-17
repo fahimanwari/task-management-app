@@ -1,0 +1,430 @@
+# System Planning Document (new-plan.txt)
+
+---
+
+## Purpose
+This document is for step-by-step planning and documentation of the future system's flow and features. The goal is to have a complete, strong, and clear plan for development from scratch with a team.
+
+---
+
+## ساختار و بخش‌های اصلی سیستم (Structure & Main Sections)
+
+1. **Home Page (صفحه اصلی):**
+   - معرفی سیستم و هدف آن (Introduction & Purpose)
+   - بخش ورود کاربران (Login Section)
+
+2. **Dashboard for Each User (داشبورد اختصاصی برای هر کاربر):**
+   - هر کاربر پس از ورود داشبورد خود را می‌بیند (Each user sees their own dashboard after login)
+
+3. **Project & Section Management (مدیریت پروژه و بخش‌ها):**
+   - امکان ایجاد پروژه و بخش (Ability to create projects and sections)
+   - تعیین اینکه چه کسی به چه پروژه یا بخشی دسترسی دارد (Assigning users to projects/sections and defining their access)
+
+4. **Task Management in Sections (مدیریت تسک‌ها در هر بخش):**
+   - ایجاد تسک در هر بخش (Create tasks in each section)
+   - وضعیت تسک: To Do، In Progress، Done (Task statuses)
+
+5. **Access Levels (سطوح دسترسی):**
+   - Super Admin: تعریف کامل دسترسی‌ها و امکانات (Full access and management)
+   - Admin: مدیریت پروژه‌های اختصاص داده شده (Manage assigned projects)
+   - Read Only: فقط مشاهده (View only)
+   - Read & Write: مشاهده و ویرایش (View and edit)
+   - برای هر سطح دسترسی، دقیقاً چه کارهایی مجاز است؟ (For each access level, what exactly can the user do?)
+
+---
+
+## جزئیات تکمیلی Home Page و سطوح دسترسی
+
+### Home Page (صفحه اصلی)
+- معرفی سیستم و هدف آن (ارائه راهکار مدیریت پروژه و هماهنگی سازمانی)
+- بخش ورود (Login) برای همه کاربران:
+  - Super Admin
+  - Admin
+  - سایر یوزرهایی که توسط Super Admin ایجاد می‌شوند
+
+### سطوح دسترسی به بخش‌های پروژه (Section Access Levels)
+- هر پروژه می‌تواند شامل چندین بخش (section) باشد.
+- هر کاربر می‌تواند در یک پروژه به بخش‌های مختلف، سطوح دسترسی متفاوت داشته باشد:
+  - به عنوان مثال، یک پروژه با ۴ بخش:
+    - کاربر A می‌تواند به دو بخش دسترسی فقط خواندنی (Read Only) داشته باشد
+    - و به دو بخش دیگر همان پروژه دسترسی خواندن و نوشتن (Read & Write) داشته باشد
+- این انعطاف‌پذیری باعث می‌شود که مدیریت دسترسی‌ها برای هر بخش از پروژه به صورت دقیق و متناسب با نیاز سازمان انجام شود.
+
+---
+
+## مدیریت پیشرفته سطوح دسترسی و پروژه‌ها
+
+- **تعداد پروژه‌ها و بخش‌ها:**
+  - Super Admin می‌تواند تا ۱۰ پروژه یا بیشتر داشته باشد.
+  - هر پروژه می‌تواند شامل چندین بخش (مثلاً ۴ بخش) باشد.
+
+- **تعیین Admin برای پروژه:**
+  - Super Admin می‌تواند یک یا چند یوزر را به عنوان Admin برای هر پروژه تعیین کند.
+
+- **تخصیص دسترسی به بخش‌های پروژه:**
+  - Super Admin و Admin هر پروژه می‌توانند برای هر یوزر، سطح دسترسی (Read Only یا Read & Write) به هر بخش (section) از پروژه را تعیین کنند.
+  - ممکن است یک یوزر به چند پروژه دسترسی داشته باشد.
+  - در هر پروژه، یک یوزر می‌تواند به بعضی بخش‌ها فقط دسترسی خواندنی (Read Only) و به بعضی بخش‌ها دسترسی خواندن و نوشتن (Read & Write) داشته باشد.
+
+- **مدیریت دسترسی‌ها:**
+  - تمامی تخصیص‌ها و تغییرات دسترسی توسط Super Admin و Admin همان پروژه انجام می‌شود.
+
+---
+
+## داشبورد اختصاصی هر یوزر
+
+- هر یوزر پس از ورود به سیستم، داشبورد شخصی خود را مشاهده می‌کند.
+- در داشبورد، فقط پروژه‌ها و بخش‌هایی (sections) نمایش داده می‌شود که کاربر به آن‌ها دسترسی دارد.
+- سطح دسترسی کاربر به هر بخش تعیین‌کننده امکانات قابل استفاده است:
+  - اگر دسترسی Read Only داشته باشد، فقط می‌تواند تسک‌ها را مشاهده کند.
+  - اگر دسترسی Read & Write داشته باشد، می‌تواند تسک جدید ایجاد کند، تسک‌ها را ویرایش یا حذف کند.
+- داشبورد به صورت پویا و بر اساس سطح دسترسی هر کاربر به پروژه‌ها و بخش‌ها تنظیم می‌شود.
+
+---
+
+## فلو کلی مدیریت پروژه و دسترسی‌ها
+
+- **ایجاد پروژه:** فقط Super Admin می‌تواند پروژه جدید ایجاد کند.
+- **مدیریت پروژه:** Super Admin می‌تواند پروژه را مدیریت کند (ویرایش، حذف، افزودن بخش و ...).
+- **تعیین Admin:** Super Admin می‌تواند یک یا چند Admin برای هر پروژه تعیین کند و دسترسی مدیریت پروژه را به آن‌ها بدهد.
+- **تخصیص دسترسی به سایر کاربران:** پس از تعیین Adminها، Super Admin و Admin هر پروژه می‌توانند به سایر کاربران (یوزرها) دسترسی به پروژه و بخش‌های مختلف آن را با سطوح مختلف (Read Only یا Read & Write) اختصاص دهند.
+- **کنترل کامل:** Super Admin کنترل کامل بر ایجاد، مدیریت و تخصیص دسترسی‌ها در کل سیستم دارد.
+
+---
+
+## مدیریت تسک‌ها و بخش‌ها (Sections)
+
+- **ایجاد تسک:** تسک‌ها درون هر بخش (section) از یک پروژه ایجاد می‌شوند.
+- **مدیریت بخش‌ها:**
+  - Super Admin می‌تواند بخش‌های هر پروژه را مدیریت کند (افزودن، ویرایش، حذف).
+  - Adminهایی که به یک پروژه دسترسی دارند نیز می‌توانند بخش‌های همان پروژه را مدیریت کنند (در محدوده دسترسی خود).
+
+---
+
+## مدیریت تسک‌ها (Task Management)
+
+- **وضعیت تسک:** هر تسک دارای سه مرحله است:
+  - To Do (برای انجام)
+  - In Progress (در حال انجام)
+  - Done (انجام شده)
+
+- **ویژگی‌های هر تسک:**
+  - نام تسک
+  - توضیحات
+  - Deadline (مهلت انجام)
+  - Priority (اولویت)
+  - قابلیت ویرایش تسک
+  - مشخص بودن سازنده تسک (Who created this task)
+  - امکان افزودن فایل پیوست (Attachments)
+  - امکان افزودن و ویرایش کامنت برای هر تسک
+  - ثبت لاگ فعالیت‌ها (Activity Log) برای هر تسک
+
+- **سطوح دسترسی در مدیریت تسک:**
+  - Super Admin و Admin دسترسی کامل برای ایجاد، حذف، ویرایش و مشاهده تسک‌ها دارند.
+  - سایر کاربران بسته به سطح دسترسی (Read Only یا Read & Write) که برای هر بخش دارند:
+    - Read Only: فقط مشاهده تسک‌ها و کامنت‌ها
+    - Read & Write: ایجاد، ویرایش، حذف تسک و کامنت، افزودن پیوست و مشاهده لاگ فعالیت‌ها
+
+- **مدیریت کامنت و لاگ فعالیت:**
+  - افزودن و ویرایش کامنت و مشاهده لاگ فعالیت‌ها بر اساس سطح دسترسی هر کاربر امکان‌پذیر است.
+
+---
+
+## ویژگی‌ها و امکانات پیشرفته (Advanced Features)
+
+- **مدیریت پیشرفته نقش‌ها و دسترسی‌ها:**
+  - امکان تعریف نقش‌های سفارشی و سطوح دسترسی جزئی‌تر (مثلاً فقط ویرایش تسک‌های خود).
+  - مدل SectionMembership برای تعیین سطح دسترسی (read, read_write, admin) به هر بخش.
+  - امکان تغییر پویا و تست‌پذیر بودن سطوح دسترسی در هر زمان.
+
+- **کامنت و فید فعالیت تسک:**
+  - امکان افزودن کامنت به هر تسک.
+  - نمایش تاریخچه تغییرات (وضعیت، تخصیص، ویرایش‌ها) به صورت Activity Feed برای هر تسک.
+
+- **پیوست فایل به تسک:**
+  - امکان بارگذاری و پیوست فایل (تصویر، سند و ...) به هر تسک.
+
+- **هایلایت مهلت انجام و سررسید:**
+  - نمایش بصری تسک‌های سررسید گذشته یا نزدیک به سررسید برای اولویت‌بندی بهتر.
+
+- **اعلان‌های درون‌برنامه‌ای (In-App Notifications):**
+  - اعلان به کاربران هنگام تخصیص تسک، منشن شدن در کامنت یا نزدیک شدن به مهلت انجام.
+
+- **آواتار و پروفایل کاربری:**
+  - نمایش تصویر پروفایل و امکان ویرایش اطلاعات کاربری.
+
+- **تسک‌های تکرارشونده:**
+  - امکان تعریف تسک‌هایی که به صورت روزانه، هفتگی یا ماهانه تکرار می‌شوند.
+
+- **جستجو و فیلتر پیشرفته:**
+  - جستجو و فیلتر پروژه، بخش و تسک بر اساس وضعیت، اولویت، مسئول و ...
+
+- **آرشیو و حذف پروژه:**
+  - امکان آرشیو کردن پروژه‌های تکمیل شده به جای حذف کامل و قابلیت بازگردانی.
+
+- **حالت تاریک (Dark Mode):**
+  - امکان تغییر بین تم روشن و تاریک برای راحتی کاربر.
+
+- **همکاری بلادرنگ (Real-Time Collaboration):**
+  - مشاهده تغییرات و به‌روزرسانی‌های سایر کاربران به صورت زنده (WebSocket).
+
+---
+
+## ویژگی‌ها و تغییرات پیشنهادی جدید (بر اساس لیست توسعه)
+
+- **برچسب‌گذاری (Tag) برای تسک‌ها:**
+  - امکان افزودن چندین برچسب سفارشی به هر تسک و فیلتر بر اساس برچسب‌ها.
+  - دسته‌بندی و جستجوی سریع‌تر تسک‌ها بر اساس موضوع یا نوع کار.
+
+- **چت گروهی برای هر پروژه:**
+  - ایجاد محیط گفتگو (چت) برای اعضای هر پروژه جهت هماهنگی و ثبت تصمیمات.
+
+- **ارسال اعلان ایمیلی:**
+  - ارسال ایمیل به اعضا هنگام تغییر وضعیت تسک یا ثبت کامنت جدید.
+
+- **ضمیمه کردن چند فایل به هر تسک:**
+  - امکان آپلود و ضمیمه چند فایل (عکس، PDF و ...) به هر تسک.
+
+- **گزارش‌گیری پیشرفته:**
+  - ارائه گزارش‌های آماری و نموداری از وضعیت پروژه و تسک‌ها (تعداد تسک‌های انجام‌شده، در حال انجام و ...).
+
+- **تقویم پروژه:**
+  - نمایش تسک‌ها و ددلاین‌ها در قالب تقویم برای برنامه‌ریزی بهتر.
+
+- **ثبت فعالیت‌های کاربر (Activity Log):**
+  - ثبت خودکار تمام فعالیت‌ها و تغییرات (ویرایش، حذف، تغییر وضعیت و ...).
+
+- **تعریف نقش‌های سفارشی:**
+  - امکان تعریف نقش‌های جدید و سفارشی برای اعضای پروژه (مثلاً: تست‌کننده، تحلیل‌گر، مشتری و ...).
+
+- **بهبود رابط کاربری و تجربه کاربری (UI/UX):**
+  - زیباتر و کاربرپسندتر کردن ظاهر و تجربه کار با سیستم.
+
+---
+
+## یادداشت مهم
+این فایل به صورت مرحله‌ای و تدریجی تکمیل خواهد شد و هر بخش جدید به آن اضافه می‌شود تا در نهایت یک پلان جامع و قابل استفاده برای تیم توسعه داشته باشیم.
+
+---
+
+### توضیحات تکمیلی برای هر بخش (افزایش جزئیات و سناریوهای عملیاتی)
+
+#### 1. Home Page (صفحه اصلی)
+- **هدف:** اولین نقطه تماس کاربر با سیستم است و باید حس حرفه‌ای، امنیت و اعتماد را منتقل کند.
+- **سناریوها:**
+  - کاربر وارد سایت می‌شود و توضیح کوتاهی درباره سیستم و مزایای آن می‌بیند.
+  - فرم ورود برای همه نقش‌ها (Super Admin، Admin، User) با امکان بازیابی رمز عبور و لینک ثبت‌نام (در صورت نیاز).
+  - نمایش پیام‌های اطلاع‌رسانی (مثلاً: «برای استفاده از سیستم باید وارد شوید»).
+- **نکات فنی:**
+  - پیاده‌سازی فرم ورود امن (رمزنگاری، کپچا، محدودیت تلاش ناموفق).
+  - نمایش نسخه سیستم و لینک به مستندات یا پشتیبانی.
+
+#### 2. Dashboard for Each User (داشبورد اختصاصی)
+- **هدف:** ارائه یک نمای کلی و شخصی‌سازی‌شده از پروژه‌ها، بخش‌ها و تسک‌های مرتبط با کاربر.
+- **سناریوها:**
+  - کاربر پس از ورود، لیست پروژه‌ها و بخش‌هایی که به آن‌ها دسترسی دارد را می‌بیند.
+  - نمایش خلاصه وضعیت تسک‌ها (تعداد To Do، In Progress، Done)، تسک‌های سررسید گذشته، اعلان‌های جدید.
+  - نمایش فعالیت‌های اخیر کاربر و تیم.
+- **نکات فنی:**
+  - داشبورد باید ریسپانسیو و قابل شخصی‌سازی باشد (مثلاً: ویجت‌های قابل جابجایی).
+  - امکان جستجو و فیلتر سریع پروژه‌ها و تسک‌ها.
+
+#### 3. Project & Section Management (مدیریت پروژه و بخش‌ها)
+- **هدف:** مدیریت ساختار پروژه‌ها و بخش‌های داخلی هر پروژه با انعطاف‌پذیری بالا.
+- **سناریوها:**
+  - Super Admin پروژه جدید ایجاد می‌کند و Adminها را تعیین می‌کند.
+  - Admin می‌تواند بخش‌های جدید به پروژه اضافه کند و کاربران را به بخش‌ها تخصیص دهد.
+  - امکان ویرایش، آرشیو یا حذف پروژه و بخش‌ها.
+- **نکات فنی:**
+  - مدل Project و Section باید قابلیت نگهداری اطلاعات متادیتا (توضیحات، تاریخ، وضعیت و ...) را داشته باشد.
+  - API برای CRUD پروژه و بخش‌ها با کنترل دسترسی دقیق.
+
+#### 4. Task Management in Sections (مدیریت تسک‌ها)
+- **هدف:** مدیریت کامل چرخه عمر تسک‌ها در هر بخش با قابلیت پیگیری و همکاری تیمی.
+- **سناریوها:**
+  - کاربر با دسترسی مناسب تسک جدید ایجاد می‌کند و وضعیت آن را تغییر می‌دهد.
+  - امکان افزودن توضیحات، ددلاین، اولویت، برچسب و پیوست به هر تسک.
+  - مشاهده تاریخچه تغییرات و کامنت‌های هر تسک.
+- **نکات فنی:**
+  - مدل Task باید شامل فیلدهای وضعیت، سازنده، تاریخ ایجاد/ویرایش، لیست پیوست‌ها و کامنت‌ها باشد.
+  - API برای مدیریت تسک‌ها با کنترل دسترسی بر اساس نقش و سطح دسترسی بخش.
+
+#### 5. Access Levels (سطوح دسترسی)
+- **هدف:** تضمین امنیت و کنترل دقیق بر عملیات کاربران در سیستم.
+- **سناریوها:**
+  - Super Admin می‌تواند همه چیز را ببیند و تغییر دهد.
+  - Admin فقط پروژه‌های اختصاص داده شده را مدیریت می‌کند.
+  - User با دسترسی Read Only فقط مشاهده می‌کند و با Read & Write می‌تواند تسک و کامنت ایجاد یا ویرایش کند.
+- **نکات فنی:**
+  - استفاده از مدل‌های Membership و Permission برای کنترل دسترسی داینامیک.
+  - پیاده‌سازی Middleware یا Guard برای کنترل دسترسی در API و UI.
+
+#### 6. Advanced Features (ویژگی‌های پیشرفته)
+- **برچسب‌گذاری تسک‌ها:**
+  - هر تسک می‌تواند چندین برچسب داشته باشد؛ امکان فیلتر و جستجو بر اساس برچسب.
+- **چت گروهی پروژه:**
+  - محیط گفتگو برای اعضای پروژه با تاریخچه پیام‌ها و امکان ارسال فایل.
+- **اعلان‌های درون‌برنامه‌ای و ایمیلی:**
+  - اطلاع‌رسانی بلادرنگ هنگام تغییر وضعیت تسک، منشن شدن، ددلاین نزدیک و ...
+- **پیوست چند فایل به تسک:**
+  - امکان بارگذاری و مشاهده چند فایل برای هر تسک با محدودیت حجم و نوع فایل.
+- **گزارش‌گیری پیشرفته:**
+  - نمودار و آمار از وضعیت پروژه و تسک‌ها، خروجی PDF/Excel، فیلتر بر اساس وضعیت، اولویت و ...
+- **تقویم پروژه:**
+  - نمایش تسک‌ها و ددلاین‌ها در قالب تقویم با امکان Drag & Drop برای تغییر تاریخ.
+- **ثبت فعالیت‌های کاربر:**
+  - لاگ کامل تغییرات و فعالیت‌های هر کاربر و تسک با قابلیت جستجو و فیلتر.
+- **تعریف نقش‌های سفارشی:**
+  - امکان تعریف نقش‌های جدید با سطوح دسترسی دلخواه توسط Super Admin.
+- **بهبود UI/UX:**
+  - طراحی مدرن، ریسپانسیو، حالت تاریک، تجربه کاربری روان و قابل شخصی‌سازی.
+- **همکاری بلادرنگ:**
+  - مشاهده تغییرات سایر کاربران به صورت زنده (WebSocket) و قفل‌گذاری تسک‌ها در صورت ویرایش همزمان.
+
+#### 7. زیرساخت و معماری سیستم
+- **هدف:** تضمین پایداری، امنیت و توسعه‌پذیری سیستم در بلندمدت.
+- **سناریوها:**
+  - افزایش تعداد کاربران و پروژه‌ها بدون افت کارایی.
+  - افزودن ویژگی جدید بدون نیاز به بازنویسی کل سیستم.
+- **نکات فنی:**
+  - استفاده از معماری ماژولار و جداسازی مسئولیت‌ها.
+  - پیاده‌سازی تست‌های واحد و یکپارچه برای هر ماژول.
+  - رمزنگاری داده‌های حساس و رعایت اصول امنیتی (مانند احراز هویت چندمرحله‌ای).
+  - استفاده از ابزارهای DevOps برای استقرار، مانیتورینگ و بکاپ‌گیری.
+
+---
+
+## Super Admin & User Roles Structure
+
+### 1. Super Admin User (su-admin)
+- **Username:** su-admin
+- **Password:** 12345
+- **Access:** Full access to all system features, projects, sections, user management, and settings.
+- **Notes:**
+  - This user is created by default in the database during initial setup (migration/seed).
+  - Only Super Admin can create, edit, or delete other users and assign roles.
+  - Super Admin can assign any user as Admin, Read Only, or Read & Write for any project/section.
+
+### 2. Other User Roles
+- **Admin:**
+  - Can manage only assigned projects and their sections.
+  - Can assign section-level access to users (if permitted by Super Admin).
+- **Read Only:**
+  - Can only view tasks, comments, and project/section data in assigned sections.
+- **Read & Write:**
+  - Can view, create, edit, and delete tasks/comments in assigned sections.
+
+### 3. Role Assignment & User Creation
+- Only Super Admin can create new users and assign their roles and access levels.
+- All user management (creation, role change, deletion) is done via a dedicated Super Admin panel.
+- Each user can have different access levels in different projects/sections (flexible permission model).
+
+### 4. Technical/Operational Notes
+- The Super Admin user is seeded in the database with a secure (hashed) password.
+- Role and permission checks are enforced in backend APIs (middleware/guards).
+- All user actions and role changes are logged for audit and security.
+- The system is designed to allow future custom roles if needed.
+
+---
+
+## Next Steps & Development Roadmap
+
+1. **Keep updating this planning file (new-plan.txt)** as you add features, make architectural decisions, or change requirements. This will ensure the whole team is aligned and the project remains organized.
+
+2. **For each new feature or module:**
+   - Create a dedicated folder and file(s) in the appropriate place (backend or frontend).
+   - Document the API endpoints, data flows, and business logic for that feature in this file before or during implementation.
+
+3. **Add README files** to both backend and frontend folders as the codebase grows. Use these to explain folder structure, setup, and any special instructions for developers.
+
+4. **Development priorities (start here):**
+   - Implement authentication (user registration, login, JWT, role management)
+   - Build the dashboard for each user type
+   - Develop project, section, and task management modules as described above
+
+5. **General best practices:**
+   - Use modular, maintainable code for all new features
+   - Write tests for critical business logic
+   - Document all APIs and flows clearly
+   - Review and refactor code regularly for scalability and clarity
+
+--- 
+
+# Advanced Project, Section, and User Permission Plan
+
+## 1. Project Creation & Admin Assignment
+- When creating a new project, Super Admin must assign one or more users as Project Admin(s).
+- Project Admin(s) have full control over the project and its sections/tasks.
+- Super Admin can always override or manage any project.
+
+## 2. Section Management
+- Each project can have multiple sections (e.g., Backlog, Design, Development, QA, etc.).
+- Sections are created by Project Admin or Super Admin.
+
+## 3. User Assignment & Role Management (Best Practice)
+- Users are created with only basic info (no global role).
+- Super Admin or Project Admin assigns users to specific sections of specific projects.
+- For each assignment, a role is set: (read_only, read_write, admin, etc.).
+- A user can have different roles in different sections, even within the same project.
+
+## 4. Permission Table (Database Design)
+- Table: user_section_roles
+  - id (UUID)
+  - user_id (FK)
+  - section_id (FK)
+  - role (ENUM: admin, read_only, read_write)
+  - created_at, updated_at
+- This table allows flexible, granular permission assignment.
+
+## 5. Implementation Order (Step by Step)
+1. **Project Creation**
+   - Super Admin creates a project and assigns Project Admin(s).
+2. **Section Creation**
+   - Project Admin or Super Admin creates sections within the project.
+3. **User Assignment to Sections**
+   - Super Admin or Project Admin assigns users to sections with specific roles.
+   - UI: Select project → select section → assign user(s) and role(s).
+4. **Task Management**
+   - Tasks are created within sections.
+   - Only users with read_write or admin role in a section can create/edit tasks there.
+5. **Permission Enforcement**
+   - Backend checks user_section_roles for every action (view, edit, create, delete).
+6. **User Management UI**
+   - Super Admin can view all users, assign them to projects/sections, and set roles.
+   - Project Admin can manage users within their own projects/sections.
+7. **Audit & Activity Log**
+   - Log all permission changes and assignments for security and traceability.
+
+## 6. Example User Flows
+- Super Admin creates Project A, assigns User X as Project Admin.
+- Project Admin creates Section 1, Section 2.
+- Project Admin assigns User Y as read_only in Section 1, read_write in Section 2.
+- User Y can only view tasks in Section 1, but can create/edit in Section 2.
+
+## 7. Future-Proofing
+- Support for custom roles (e.g., tester, client) by extending the role ENUM or using a roles table.
+- Support for bulk assignment and import/export of permissions.
+
+---
+
+**This plan ensures you can develop the web app step by step, with a scalable, flexible, and secure permission system.**
+- Always start with project creation and admin assignment.
+- Then build section management.
+- Then user-to-section role assignment.
+- Then task management and permission enforcement.
+- UI and backend should always reflect this structure. 
+
+
+
+
+
+
+
+
+if needed and if users may request
+Future Enhancements:
+Company Profiles - Add company-specific settings
+Project Templates - Industry-specific templates
+Custom Fields - Flexible data fields
+Advanced Reporting - Company-specific reports
+API Integration - Connect with external systems

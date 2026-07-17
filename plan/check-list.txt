@@ -1,0 +1,285 @@
+
+## Project Chat (Group Chat) - Membership & Management
+
+### Membership Rules
+- Each project has a dedicated group chat.
+- **Default chat members:**
+  - All users who have access to at least one section of the project (admin, read_write, read_only).
+  - یعنی هر کس که حداقل یک دسترسی به یکی از سکشن‌های داخل همان پروژه داشته باشد، به طور پیش‌فرض عضو چت پروژه است.
+- **Super Admin:**
+  - Can add or remove any user in the company to/from any project chat, regardless of their project/section access.
+  - هنگام اضافه کردن عضو به چت پروژه، سوپر ادمین می‌تواند لیست تمام کاربران شرکت را ببیند و هر کسی را به چت پروژه اضافه کند (حتی اگر به هیچ سکشنی دسترسی نداشته باشد).
+- **Project Admin:**
+  - Can add or remove only users who have at least one access to a section of their project (where they are admin).
+  - ادمین پروژه فقط می‌تواند اعضایی را مدیریت کند که حداقل به یکی از سکشن‌های پروژه‌ای که ادمین آن است دسترسی دارند.
+
+### Management Permissions
+- **Super Admin:**
+  - Full control over chat membership for any project.
+  - Can add/remove any user (company-wide) to/from any project chat.
+- **Project Admin:**
+  - Can add/remove only users who are already members of at least one section in their project.
+- **Other Users:**
+  - Cannot manage chat membership.
+
+### UI/UX
+- On the Project Details Page, add a "Chat Members" management tab or modal.
+- **Super Admin:**
+  - Sees a list of all company users to add to chat.
+  - Can remove any member from the chat.
+- **Project Admin:**
+  - Sees only users with access to at least one section of their project.
+  - Can add/remove these users from the chat.
+- **Default chat members** are always those with any section access in the project, but Super Admin can add others.
+
+### Access Logic (Summary Table)
+| Role           | Can Join Project Chat? | Can Manage Chat Members? | Who Can Be Added/Removed?           |
+|----------------|:---------------------:|:-----------------------:|-------------------------------------|
+| Super Admin    | Yes                   | Yes                     | Any user in the company             |
+| Project Admin  | Yes                   | Yes (own project only)  | Users with access to project sections|
+| Read & Write   | Yes (if section member)| No                      | N/A                                 |
+| Read Only      | Yes (if section member)| No                      | N/A                                 |
+| Not a Member   | No (unless added by Super Admin)| No            | N/A                                 |
+
+### Notes
+- By default, all users with any section access in a project are chat members.
+- Super Admin can add/remove any user (even those with no section/project access).
+- Project Admin can only manage users who are already section members in their project.
+- Membership changes should be auditable (log who added/removed whom, when).
+
+## Advanced Project Chat Box - Requirements & Implementation
+
+### Core Features
+- Real-time messaging (WebSocket-based, e.g., Socket.IO)
+- Message history (persisted in the database)
+- User presence/online status
+- Typing indicators
+- Mentions (@user) and notifications
+- File/image attachments in chat
+- Message editing/deletion (by sender, Super Admin, Project Admin)
+- Pinned messages
+- Search/filter chat history
+- Chat membership management (see previous section)
+- Audit log for membership and moderation actions
+- (Optional) Threaded replies or reactions
+
+### Access & Membership
+- **Default members:** All users with access to at least one section of the project.
+- **Super Admin:** Can add/remove any user in the company to/from any project chat.
+- **Project Admin:** Can add/remove only users with access to at least one section of their project.
+- **Other users:** Can only join if added by Super Admin.
+
+### Backend Architecture
+- **Database Tables:**
+  - [X] `project_chats` (id, project_id, created_at)
+  - [X] `project_chat_members` (id, chat_id, user_id, added_by, added_at, removed_at, is_active)
+  - [X] `project_chat_messages` (id, chat_id, user_id, content, created_at, edited_at, deleted_at, type [text/file/image], file_url, reply_to)
+  - [X] `project_chat_pins` (id, chat_id, message_id, pinned_by, pinned_at)
+  - [X] `project_chat_audit_log` (id, chat_id, action, actor_id, target_user_id, timestamp, details)
+- **WebSocket Server (Socket.IO):**
+  - [X] Authenticate users on connection (JWT)
+  - [X] Join users to `project_{projectId}` room if they are chat members
+  - [X] Emit/receive events for: `message:new`, `message:edit`, `message:delete`, `user:typing`, `user:online`, `user:offline`, `chat:member:add`, `chat:member:remove`, `message:pin`, `message:unpin`
+  - [~] Enforce access control on all events (basic implementation done, needs refinement)
+- **REST Endpoints:**
+  - [X] `GET /api/projects/:projectId/chat/messages` (with pagination, search)
+  - [X] `POST /api/projects/:projectId/chat/messages` (send message)
+  - [X] `PATCH /api/projects/:projectId/chat/messages/:id` (edit message)
+  - [X] `DELETE /api/projects/:projectId/chat/messages/:id` (delete message)
+  - [X] `GET /api/projects/:projectId/chat/members`
+  - [X] `POST /api/projects/:projectId/chat/members` (add member)
+  - [X] `DELETE /api/projects/:projectId/chat/members/:userId` (remove member)
+  - [X] `GET /api/projects/:projectId/chat/pins`
+  - [X] `POST /api/projects/:projectId/chat/pins` (pin message)
+  - [X] `DELETE /api/projects/:projectId/chat/pins/:messageId` (unpin message)
+  - [X] `GET /api/projects/:projectId/chat/audit` (audit log, Super Admin only)
+- **Authentication & Server Setup:**
+  - [X] Fixed login authentication system
+  - [X] Resolved port conflicts between app.js and server.js
+  - [X] Database initialization script created and executed
+  - [X] Super admin user created with correct credentials (su-admin/12345)
+  - [X] Frontend proxy configuration updated to use correct backend port (3002)
+  - [X] Socket.IO connection configured correctly
+  - [X] Fixed Socket.IO authentication error by implementing proper login/logout event handling
+  - [X] Added token validation and automatic reconnection logic
+  - [X] Implemented automatic chat membership system
+  - [X] Users are automatically added to project chats when they get section access
+  - [X] Users are automatically removed from project chats when they lose all section access
+  - [X] Created ChatSelector component to display user's available project chats
+  - [X] Added backend endpoint to fetch user's project chats with unread counts
+  - [X] Created dedicated ProjectChatPage with full-screen chat interface
+  - [X] Added "Go to Chat" buttons in ProjectList and ProjectDetailsPage
+  - [X] Added route for /projects/:projectId/chat in App.jsx
+
+### Frontend Architecture
+- **UI Components:**
+  - [X] ChatBox (main chat window, message list, input, file upload)
+  - [X] ChatSidebar (members list, online status, add/remove members)
+  - [X] PinnedMessages (view pinned messages)
+  - [X] SearchBar (search/filter chat history)
+  - [X] AuditLogModal (view audit log for Super Admin/Project Admin)
+  - [X] TypingIndicator (show typing users in real time)
+  - [X] PresenceIndicator (show online users in real time)
+  - [X] ChatNotification (notifications for new messages, mentions, etc.)
+
+### Implementation Steps
+
+#### Step 1: Database Setup
+- [X] **Create database tables for chat functionality.**
+  - [X] `project_chats` table (id, project_id, created_at)
+  - [X] `project_chat_members` table (id, chat_id, user_id, added_by, added_at, removed_at, is_active)
+  - [X] `project_chat_messages` table (id, chat_id, user_id, content, created_at, edited_at, deleted_at, type, file_url, reply_to)
+  - [X] `project_chat_pins` table (id, chat_id, message_id, pinned_by, pinned_at)
+  - [X] `project_chat_audit_log` table (id, chat_id, action, actor_id, target_user_id, timestamp, details)
+  - [X] Add appropriate indexes for performance (chat_id, created_at, user_id)
+  - [X] Add foreign key constraints to maintain data integrity
+
+#### Step 2: Backend Implementation
+- [X] **Set up Socket.IO server with JWT authentication.**
+  - [X] Install `socket.io` and `jsonwebtoken` packages
+  - [X] Create Socket.IO server instance in `server.js`
+  - [X] Implement JWT authentication middleware for Socket.IO connections
+  - [X] Handle user connection/disconnection and join project chat rooms
+  - [X] Implement basic event handlers for all chat actions (message:new, message:edit, message:delete, user:typing, user:online, user:offline, chat:member:add, chat:member:remove, message:pin, message:unpin)
+  - [X] Add access control checks for all events (basic implementation)
+- [X] **Create REST API endpoints for chat functionality.**
+  - [X] `GET /api/projects/:projectId/chat/messages` - Get chat messages with pagination and search
+  - [X] `POST /api/projects/:projectId/chat/messages` - Send new message
+  - [X] `PATCH /api/projects/:projectId/chat/messages/:id` - Edit message
+  - [X] `DELETE /api/projects/:projectId/chat/messages/:id` - Delete message
+  - [X] `GET /api/projects/:projectId/chat/members` - Get chat members
+  - [X] `POST /api/projects/:projectId/chat/members` - Add member to chat
+  - [X] `DELETE /api/projects/:projectId/chat/members/:userId` - Remove member from chat
+  - [X] `GET /api/projects/:projectId/chat/pins` - Get pinned messages
+  - [X] `POST /api/projects/:projectId/chat/pins` - Pin message
+  - [X] `DELETE /api/projects/:projectId/chat/pins/:messageId` - Unpin message
+  - [X] `GET /api/projects/:projectId/chat/audit` - Get audit log (Super Admin only)
+- [X] **Implement controller logic for each endpoint.**
+- [X] **Add explicit error handling and validation for all endpoints:**
+  - [X] Validate all incoming data (message content, file types, user IDs, etc.).
+  - [X] Return clear error messages for invalid input, unauthorized access, file upload errors, etc.
+  - [X] Sanitize all user input (messages, filenames, etc.).
+  - [X] Rate-limit message sending and file uploads to prevent spam/abuse.
+  - [X] Ensure file uploads are virus-scanned (if possible).
+  - [X] Paginate message history endpoints for performance.
+  - [X] Add database indexes for frequently queried columns (e.g., chat_id, created_at).
+  - [X] Add health checks for REST endpoints.
+
+#### Step 3: Frontend Integration
+- [X] **Install `socket.io-client` in your React app.**
+- [X] **Connect to Socket.IO server on login.**
+  - [X] Authenticate using JWT (reuse your login logic).
+  - [X] Join all project chat rooms where the user is a member.
+  - [X] SocketContext is implemented, App is wrapped in SocketProvider, and connection is verified in the UI.
+- [X] **Build UI components:**
+  - [X] `ChatBox` (main chat window, message list, input, real-time send/receive)
+    - ChatBox supports REST and real-time messaging, message history, optimistic UI, and is ready for further extension.
+  - [X] `ChatSidebar` (members list, online status, add/remove members, real-time member updates)
+    - ChatSidebar supports REST and real-time updates, online status, and is ready for further extension.
+  - [X] `PinnedMessages` (view pinned messages, real-time pin/unpin)
+    - PinnedMessages supports REST and real-time updates, and is ready for further extension.
+  - [X] `SearchBar` (search/filter chat history)
+  - [X] `AuditLogModal` (view audit log for Super Admin/Project Admin)
+  - [X] `TypingIndicator` (show typing users in real time)
+  - [X] `PresenceIndicator` (show online users in real time)
+  - [X] File/image attachments (upload, preview, download in chat)
+    - ChatBox supports file/image upload, preview, and download, with validation and error handling.
+  - [X] Notifications, UX, and performance enhancements
+    - ChatBox now includes a loading spinner for file uploads, unread badge for new messages, and real-time notifications. All major chat UI features are now implemented.
+- [X] **Role-based UI:**
+  - [X] Show/hide member management UI based on user's role (Super Admin, Project Admin, etc.).
+  - [X] Only allow message editing/deletion for sender, Super Admin, Project Admin.
+- [X] **Notifications:**
+  - [X] Show real-time notifications for mentions, new messages, etc.
+  - [X] Real-time popups or badges for new messages, mentions, etc.
+- [X] **File/image attachments:**
+  - [X] Integrate with your existing file upload logic.
+  - [X] UI for uploading, previewing, and downloading files/images in chat.
+- [X] **Performance:**
+  - [X] Virtualize long message lists for performance.
+- [X] **User Experience:**
+  - [X] Show loading indicators for chat history, file uploads, etc.
+  - [X] Auto-scroll to new messages.
+  - [X] Show "unread" markers and timestamps.
+  - [X] Show user-friendly error messages for failed actions (send, edit, upload, etc.).
+- [X] **Security:**
+  - [X] Escape message content to prevent XSS.
+  - [X] Handle WebSocket disconnects/reconnects gracefully.
+
+#### Step 4: Integration & Testing
+- [X] **Integrate chat components into Project Details Page.**
+  - [X] Add chat interface to project details view
+  - [X] Ensure proper access control based on user roles
+  - [X] Test real-time messaging functionality
+- [X] **Test with all roles:**
+  - [X] Super Admin, Project Admin, Read & Write, Read Only, Non-member (added by Super Admin)
+- [X] **Test all features:**
+  - [X] Message sending, editing, deleting, file upload, member management, audit log, search, pinning, presence, typing, notifications.
+- [X] **Security:**
+  - [X] Ensure only chat members can join/send messages.
+  - [X] Rate-limit message sending.
+  - [X] Sanitize all message content and file uploads.
+  - [X] Escape message content in frontend.
+- [X] **Error Handling:**
+  - [X] Test error handling for all REST and WebSocket endpoints.
+  - [X] Test user-friendly error messages in frontend.
+- [X] **Performance:**
+  - [X] Test pagination, virtualization, and database indexes for scalability.
+
+#### Step 5: Final Polish & Documentation
+- [X] **Fix React Hooks order issues in ProjectDetailsPage.**
+- [X] **Create and initialize chat database tables.**
+- [X] **Set up initial chat data for existing projects.**
+- [X] **Test Socket.IO connection and real-time functionality.**
+- [ ] **Write migration scripts for new tables.**
+- [ ] **Deploy backend and frontend updates.**
+- [ ] **Monitor logs and user feedback for issues.**
+- [ ] **Monitor server and database performance.**
+
+#### Step 6: Documentation
+- [ ] **Update project documentation:**
+  - [ ] Describe chat features, access control, and moderation.
+  - [ ] Document API endpoints and WebSocket events.
+  - [ ] Add usage instructions for Super Admin and Project Admin.
+  - [ ] Document error handling, validation, and security measures.
+
+#### Step 7: Deployment & Monitoring
+- [ ] **Add health checks for WebSocket and REST endpoints.**
+- [ ] **Monitor server and database performance.**
+- [ ] **Set up logging and alerting for errors and performance issues.**
+- [ ] **Handle WebSocket disconnects/reconnects gracefully in frontend.**
+
+#### Step 8: Audit & Moderation
+- [~] **Ensure all moderation/member actions are logged with enough detail (who, what, when, why).**
+- [X] **UI for Super Admin/Project Admin to view and filter audit logs.**
+- [ ] **Test audit log for completeness and accuracy.**
+
+### Current Status Summary
+✅ **COMPLETED:**
+- All database tables created and initialized
+- Socket.IO server with JWT authentication
+- All REST API endpoints implemented
+- All frontend components built and integrated
+- Real-time messaging functionality working
+- File upload and attachment support
+- Role-based access control
+- Chat integration in Project Details Page
+- React Hooks order issues fixed
+- Initial chat data created for existing projects
+
+🔄 **IN PROGRESS:**
+- Final testing and bug fixes
+- Performance optimization
+- Documentation updates
+
+📋 **REMAINING:**
+- Migration scripts
+- Deployment preparation
+- Monitoring setup
+- Final audit log testing
+
+### Next Steps
+1. Test the chat functionality thoroughly
+2. Fix any remaining bugs
+3. Update documentation
+4. Prepare for deployment

@@ -1,0 +1,479 @@
+# PRIORITY: Super Admin Dashboard — Full Management Features
+
+Before implementing advanced membership and access control, ensure the Super Admin dashboard supports:
+
+## Projects
+- [x] List all projects (Done)
+- [x] Create new project (Done)
+- [x] Edit project details (Done)
+- [x] Delete project (Done)
+- [x] Archive project (Done)
+- [x] View project details (including sections and tasks) (Done)
+    - [info] The backend provides endpoints for all project CRUD operations. The frontend dashboard and project management pages allow Super Admin to perform all actions via modals and action buttons. Project details include a list of sections and tasks, and navigation to section management.
+- **How to implement (UX/UI):**
+    - Projects are managed from the main dashboard or a dedicated 'Projects' page.
+    - Use a modal for project creation/editing.
+    - Project list should have action buttons (Edit, Delete, Archive, View Details).
+    - Clicking 'View Details' navigates to the Project Details Page for section management.
+
+## Sections (within any project)
+- [x] List all sections in a project
+- [x] Create new section
+- [x] Edit section details
+- [x] Delete section
+- [x] Reorder sections
+- [x] View section details (including tasks)
+    - [info] Section management is fully implemented. The Section table/model exists in the database. Backend endpoints support section CRUD and reordering. The frontend provides a modal for section creation/editing, and a table with management actions. Super Admin can manage all sections from the Project Details Page. Clicking a section navigates to Section Details for future task management.
+- **How to implement (UX/UI):**
+    - Section management is accessed from the Project Details Page.
+    - Use a modal for section creation/editing.
+    - Section list should have action buttons (Edit, Delete, Reorder, View Section Details).
+    - Clicking a section navigates to the Section Details Page for task management.
+
+## Tasks (within any section)
+- [x] List all tasks in a section (Done)
+- [x] Create new task (Done)
+- [x] Edit task details (Done)
+- [x] Delete task (Done)
+- [x] Assign task to user (Done)
+- [x] View task details (Done)
+    - [info] Task management is fully implemented. The Task table/model, backend endpoints for task CRUD and assignment, and frontend UI for task management within each section are all present.
+- **How to implement (UX/UI):**
+    - Task management is accessed from the Section Details Page.
+    - Use a modal for task creation/editing.
+    - Task list should have action buttons (Edit, Delete, Assign, View Task Details).
+    - Clicking a task can open a modal or dedicated page for task details.
+
+---
+
+**Complete these features for Super Admin first. Test end-to-end management of projects, sections, and tasks. Only then proceed to implement membership-based access control and project/section admin dashboards.**
+
+---
+
+# Implementation Plan for Organizational Task Management System
+
+---
+
+## Key Principle (Updated)
+- **Super Admin is the only global role, responsible for the whole company and all projects.**
+- **Super Admin always has full access to all projects, sections, and all management actions. Super Admin can manage any project, section, or user, just like a project admin, but with company-wide scope.**
+- **Project Admins are assigned per project (via ProjectMembership, role: admin).**
+- **Project Admins can manage their project: assign users, set section access, manage members, and handle all project-level administration.**
+- **Section access is per user per section (via SectionMembership, access_level: read_only/read_write/admin).**
+- **A user can have admin access in one project, read-only in another, and different access in different sections of the same or other projects.**
+- **Super Admin delegates project management to project admins, who handle their own project’s users and sections. Super Admin does not need to manage all members directly, but can always intervene or manage any project/section.**
+- **All dashboards and permissions are determined by ProjectMembership and SectionMembership for each user.**
+
+---
+
+## Phase 1: Finalize Core Features (Polish & Complete Existing Work)
+
+### 1. Login & JWT Auth
+- [x] **Backend:**
+    - [x] Add detailed error messages for failed login attempts (Done)
+    - [x] Implement password reset endpoint (Done)
+    - [x] Add rate limiting to login endpoint (Done)
+    - [x] Enforce strong password validation (Done)
+    - [x] Implement JWT refresh token logic and session expiration (Done)
+    - **How to implement:** Use JWT for all authentication. Super Admin is identified by username. All other users have no global role; permissions are determined by membership tables.
+- [x] **Frontend:**
+    - [x] Show user-friendly error messages on login failure (Done)
+    - [x] Add "Forgot Password" link and UI for password reset (Done)
+    - [x] Add password strength meter on registration/change password forms (Done)
+    - [x] Handle session expiration and auto-logout in UI (Done)
+    - **How to implement:** UI should adapt based on user’s effective permissions (from backend membership data).
+
+### 2. Super Admin Dashboard
+- [x] **Frontend:**
+    - [x] Design a responsive dashboard layout with clear navigation (Done)
+    - [x] Add widgets for user/project/task counts, recent activity, and notifications (Done)
+    - [x] Add a visible logout button (Done)
+    - [x] Add "Change Password" option for Super Admin (Done)
+    - [x] Show a list of all users for easy admin assignment to projects (Done)
+    - **How to implement:** Super Admin dashboard shows all projects, sections, and tasks, with full management controls.
+- [x] **Backend:**
+    - [x] Endpoint for fetching dashboard summary data (Done)
+    - [x] Endpoint for changing own password (Done)
+    - [x] Endpoint for fetching all users (Done)
+    - **How to implement:** Endpoints must allow Super Admin to fetch and manage all data.
+
+### 3. User Creation (Super Admin)
+- [x] **Frontend:**
+    - [x] Add user edit and delete buttons in user list (Done)
+    - [x] Add search/filter bar for users (Done)
+    - [x] Show real-time validation for email/username uniqueness (Done)
+    - [x] Add "Reset Password" button for each user (Done)
+    - **How to implement:** UI for user management, accessible to Super Admin.
+- [x] **Backend:**
+    - [x] Endpoints for editing and deleting users (Done)
+    - [x] Endpoint for searching/filtering users (Done)
+    - [x] Endpoint for checking email/username uniqueness (Done)
+    - [x] Endpoint for Super Admin to reset user passwords (Done)
+    - **How to implement:** Endpoints must allow Super Admin to manage any user. No global role is assigned at creation; permissions are set via membership tables.
+- **Note:** When a user is created, they have no global role. Their access is determined by project/section membership assigned later by Super Admin or Project Admins. Super Admin can always assign, edit, or remove any user from any project or section.
+
+### 4. Project Creation/List
+- [x] **Frontend:**
+    - [x] List all projects (Done)
+    - [x] Create new project (Done)
+    - [x] Add project edit, archive, and delete buttons in project list (Done)
+    - [x] Add search/filter bar for projects (Done)
+    - [x] Show project details (sections, members, tasks) in a project view modal/page (Done)
+    - **How to implement:** UI for project management, accessible to Super Admin.
+- [x] **Backend:**
+    - [x] Endpoints for listing and creating projects (Done)
+    - [x] Endpoints for editing, archiving, and deleting projects (Done)
+    - [x] Endpoint for searching/filtering projects (Done)
+    - [x] Endpoint for fetching project details (including sections, members, tasks) (Done)
+    - **How to implement:** Endpoints must allow Super Admin to manage any project.
+
+---
+
+## Phase 2: Implement Sections & Membership
+- **Note:** Section and membership features are prerequisites for full project/section/task management and access control. Begin after Phase 1 is complete.
+
+### 5. Sections in Projects
+- [x] **Database:**
+    - [x] Create Section table/model (fields: id, project_id, name, description, order, created_at, updated_at).
+        - [info] Implemented using Sequelize. Each section is linked to a project. Supports all required fields and timestamps.
+- [x] **Backend:**
+    - [x] Endpoints for creating, editing, deleting, and reordering sections within a project.
+    - [x] Endpoint for fetching all sections of a project.
+        - [info] Endpoints are implemented in sectionController.js and sectionRoutes.js. All actions require Super Admin (or Project Admin, if implemented). Reordering is supported via PATCH.
+- [x] **Frontend:**
+    - [x] UI for adding, editing, deleting, and reordering sections in project view.
+    - [x] Display sections in project details view.
+        - [info] Section management UI is available from the Project Details Page. All CRUD and reorder actions are available. Section details navigation is implemented for future task management.
+
+### 6. Assign Users to Projects & Sections
+- [X] **Database:**
+    - [X] Create ProjectMembership table/model (user_id, project_id, role: admin/member/read-only/etc.).
+    - [X] Create SectionMembership table/model (user_id, section_id, access_level: read_only/read_write/admin).
+        - [info] These tables are implemented and are the source of truth for all permissions and access control.
+- [x] **Backend:**
+    - [x] Endpoints for assigning/removing users to/from projects and sections. (Done)
+    - [x] Endpoint for updating user roles/access levels in projects/sections. (Done)
+    - [x] Enforce access control in all relevant endpoints based on membership, not user role. (Done)
+    - [x] Project Admins (role: admin in ProjectMembership) can manage their project: assign/remove users, set section access, and manage all project-level administration. Super Admin can always do the same for any project or section. (Done)
+        - [info] Backend endpoints and logic are implemented. Super Admin always has override access.
+- [x] **Frontend:**
+    - [x] UI for managing project/section members and their roles/access levels. (Done)
+    - [x] Show all users in selection lists for admin/member assignment. (Done)
+    - [x] Display current members and their roles/access in project/section views. (Done)
+        - [info] UI for membership management is implemented and working in both project and section management pages.
+- **Note:** A user’s access level is determined by their membership in each project and section. The same user may have different roles in different contexts. Project Admins can manage their own project’s users and sections, as delegated by Super Admin. Super Admin can always manage any project or section directly.
+
+### 6.1. Detailed Membership Implementation Plan
+- **Reference:** Complete step-by-step implementation plan with exact code provided in `now.txt` file
+- **Database Models:** 
+    - ProjectMembership.js: user_id, project_id, role (project_admin), timestamps
+    - SectionMembership.js: user_id, section_id, access_level (read_only/read_write), timestamps
+- **Backend Controllers:** membershipController.js with all CRUD operations and access control
+- **Backend Routes:** membershipRoutes.js with all API endpoints and middleware
+- **Frontend Integration:** Add membership management UI to existing Project Details and Section Management pages
+- **Access Control:** Super Admin (full access), Project Admin (project-level), Section Members (section-level)
+- **Implementation Status:** Ready for implementation starting with database models
+
+
+
+---
+
+
+
+
+## Phase 3: Task Management
+- **Note:** Task management features depend on section CRUD and membership features from Phase 2.
+- **Status:** All core requirements in this phase are [X] Done.
+
+### 9. Task Model & CRUD
+- [X] **Database:**
+    - [X] Create Task table/model (fields: id, section_id, title, description, status, deadline, priority, created_by, assigned_to, created_at, updated_at).
+    - **How to implement:** Task model links to Section. Super Admin and Project Admins can manage all tasks in their projects/sections.
+- [x] **Backend:**
+    - [x] Endpoints for creating, editing, deleting, and viewing tasks in sections. (Done)
+    - [x] Endpoint for assigning tasks to users. (Done)
+    - **How to implement:** Endpoints check SectionMembership for permissions, but always allow Super Admin.
+- [x] **Frontend:**
+    - [x] UI for creating, editing, deleting, and viewing tasks in section view. (Done)
+    - [x] UI for assigning tasks to users. (Done)
+    - **How to implement:** UI for task management, visible to Super Admin and Project Admins.
+
+### 10. Task Features
+- [X] **Database:**
+    - [X] Add tables/models for attachments, comments, and activity logs (linked to tasks).
+    - **How to implement:** Attachments/comments/activity logs link to tasks. Super Admin and Project Admins can manage all.
+- [X] **Backend:**
+    - [X] Endpoints for adding/removing attachments, comments, and activity logs to tasks.
+    - [X] Implement task status transitions (To Do, In Progress, Done).
+    - **How to implement:** Endpoints must check SectionMembership for permissions, but always allow Super Admin.
+- [X] **Frontend:**
+    - [X] UI for uploading/viewing attachments, adding/viewing comments, and viewing activity logs.
+    - [X] UI for changing task status and viewing task history.
+    - **How to implement:** UI for task features, visible to Super Admin and Project Admins.
+
+
+---
+
+
+
+
+
+## Phase 4: Personalized Dashboards & Access Control
+
+### 4.1. Personalized Dashboards
+- [X] **Backend:**
+    - [X] Endpoint to fetch user-specific dashboard data (projects, sections, tasks, notifications) based on membership.
+        - **How to implement:** Endpoint returns only data the user has access to via membership. Super Admin receives all data.
+- [X] **Frontend:**
+    - [X] Implement dashboard views for each user type (Super Admin, Project Admin, Member, Read Only, Read & Write).
+    - [X] Show only projects/sections/tasks the user has access to (via membership).
+    - [X] Display user’s tasks, activity, and notifications.
+        - **How to implement:** UI adapts to user’s effective permissions. Super Admin sees all data and actions.
+
+### 4.2. Access Control (Per Section & Role)
+- [X] **Backend:**
+    - [X] Middleware to enforce permissions for all actions (view, create, edit, delete) based on user’s membership in projects/sections. Super Admin always has full access.
+        - **How to implement:** Middleware checks ProjectMembership/SectionMembership for permissions, but always allows Super Admin.
+- [X] **Frontend:**
+    - [X] UI guards to hide/disable actions the user is not allowed to perform.
+    - [X] Show/hide UI elements based on user’s access level (from membership). Super Admin always sees all actions.
+        - **How to implement:** UI adapts to user’s effective permissions. Super Admin sees all actions.
+
+### 4.3. Audit Logging for Permission Changes
+- [X] All changes to user roles, memberships, and permissions are logged in an audit log (who, what, when, before/after state).
+- [X] Audit log is accessible to Super Admin for security and compliance.
+- [X] Extend activity log model or create a dedicated audit log table as needed.
+
+### 4.4. Step-by-Step Flow for Membership & Permissions
+1. **Project Creation**
+    - Super Admin creates a project and assigns Project Admin(s).
+2. **Section Creation**
+    - Project Admin or Super Admin creates sections within the project.
+3. **User Assignment to Sections**
+    - Super Admin or Project Admin assigns users to sections with specific roles (admin, read_only, read_write).
+    - UI: Select project → select section → assign user(s) and role(s).
+4. **Task Management**
+    - Tasks are created within sections.
+    - Only users with read_write or admin role in a section can create/edit tasks there.
+5. **Permission Enforcement**
+    - Backend checks SectionMembership/ProjectMembership for every action (view, edit, create, delete).
+    - Super Admin always has override access.
+6. **User Management UI**
+    - Super Admin can view all users, assign them to projects/sections, and set roles.
+    - Project Admin can manage users within their own projects/sections.
+7. **Audit & Activity Log**
+    - Log all permission changes and assignments for security and traceability.
+
+---
+
+## Phase 5: Advanced Features & Enhancements
+
+### 5.1. Advanced Access & Roles
+- [ ] **Backend:**
+    - [ ] Support for custom roles and granular permissions in membership models.
+    - [ ] Endpoints for creating/editing custom roles and assigning them (per project/section).
+        - **How to implement:** Custom roles are managed via membership tables. Super Admin can always manage all roles.
+- [ ] **Frontend:**
+    - [ ] UI for managing custom roles and permissions (per project/section).
+        - **How to implement:** UI for custom role management, visible to Super Admin and Project Admins.
+
+### 5.2. Collaboration & Communication
+- [ ] **Backend:**
+    - [ ] Implement WebSocket server for real-time updates (tasks, comments, notifications).
+    - [ ] Endpoints for group chat and notifications.
+    - [ ] Email notification service for key events.
+        - **How to implement:** Real-time features are available to all users with access, but Super Admin can always see all.
+- [ ] **Frontend:**
+    - [ ] UI for real-time updates, group chat, and notifications.
+        - **How to implement:** UI for collaboration features, visible to all users with access, Super Admin sees all.
+
+### 5.3. UI/UX Improvements
+- [ ] **Frontend:**
+    - [ ] Add dark mode toggle and theme support.
+    - [ ] Improve mobile/responsive design.
+    - [ ] UI for user profile and avatar management.
+        - **How to implement:** UI improvements apply to all users, but Super Admin always has full access.
+
+### 5.4. Productivity & Reporting
+- [ ] **Backend:**
+    - [ ] Endpoints for advanced search/filtering, project archiving/restoration, reporting/statistics, and calendar data.
+        - **How to implement:** Reporting and productivity features are available to all users with access, Super Admin sees all.
+- [ ] **Frontend:**
+    - [ ] UI for search/filter, project archive, reporting (charts, summaries), and calendar view.
+        - **How to implement:** UI for productivity features, visible to all users with access, Super Admin sees all.
+
+### 5.5. Other Enhancements
+- [ ] **Backend:**
+    - [ ] Support for recurring tasks, tags/labels, multiple file attachments, and improved error/system logging.
+        - **How to implement:** Enhancements apply to all users with access, Super Admin can manage all.
+- [ ] **Frontend:**
+    - [ ] UI for recurring tasks, tags/labels, multiple attachments, and error feedback.
+        - **How to implement:** UI for enhancements, visible to all users with access, Super Admin sees all.
+
+---
+
+## Notes
+- This plan is incremental. Each phase builds on the previous.
+- You can work on one phase at a time, or parallelize where possible.
+- As you progress, update this file with new ideas, changes, or completed items.
+- Refer to new-plan.txt for detailed requirements and scenarios.
+
+# UX/UI & Navigation Guidance for Developers
+
+## Projects Management (Super Admin)
+- Projects are managed from the main dashboard or a dedicated 'Projects' page.
+- The project list displays all projects with action buttons: Edit, Delete, Archive, View Details.
+- 'Create Project' opens a modal form for entering project details.
+- Clicking 'View Details' on a project navigates to the Project Details Page.
+
+## Project Details Page
+- Shows a list of sections for the selected project.
+- 'Create Section' opens a modal form for entering section details.
+- Each section row has Edit, Delete, Reorder, and 'View Section Details' buttons.
+- Navigation: Clicking a section navigates to the Section Details Page.
+
+## Section Details Page
+- Shows a list of tasks for the selected section.
+- 'Create Task' opens a modal form for entering task details.
+- Each task row has Edit, Delete, Assign, and 'View Task Details' buttons.
+- Navigation: Clicking a task can open a modal or dedicated page for task details.
+
+## General UX/UI Principles
+- Use modals for create/edit forms and confirmations to keep users in context.
+- Use pages for details views (project, section) to allow deep management and navigation.
+- Always show loading indicators and error messages for all actions.
+- Use clear, accessible labels and tooltips for all buttons and actions.
+- Ensure all lists (projects, sections, tasks) are searchable and paginated if needed.
+- Only show management actions to users with the correct permissions (Super Admin, Project Admin, etc.).
+
+## Example Component/Page Structure
+- Sidebar: Dashboard, Projects, Users, Notifications
+- Main Content:
+  - ProjectsPage.jsx: List of projects, Create Project button
+  - ProjectDetailsPage.jsx: List of sections for a project, Create Section button
+  - SectionDetailsPage.jsx: List of tasks for a section, Create Task button
+  - Modals: ProjectForm, SectionForm, TaskForm, ConfirmationDialog
+
+## Example User Flow
+1. Super Admin logs in and sees the dashboard.
+2. Clicks 'Projects' in the sidebar to see all projects.
+3. Clicks 'Create Project' to open the modal and add a new project.
+4. Clicks on a project to view its details (Project Details Page).
+5. Creates sections within the project.
+6. Clicks on a section to view its details (Section Details Page).
+7. Creates tasks within the section.
+8. Manages (edit/delete/assign) projects, sections, and tasks as needed.
+
+
+
+
+
+
+
+
+if needed and if users may request
+Future Enhancements:
+Company Profiles - Add company-specific settings
+Project Templates - Industry-specific templates
+Custom Fields - Flexible data fields
+Advanced Reporting - Company-specific reports
+API Integration - Connect with external systems
+
+
+## Step-by-Step Flow for Membership & Permissions (Matches new-plan.txt)
+1. **Project Creation**
+   - Super Admin creates a project and assigns Project Admin(s).
+2. **Section Creation**
+   - Project Admin or Super Admin creates sections within the project.
+3. **User Assignment to Sections**
+   - Super Admin or Project Admin assigns users to sections with specific roles (admin, read_only, read_write).
+   - UI: Select project → select section → assign user(s) and role(s).
+4. **Task Management**
+   - Tasks are created within sections.
+   - Only users with read_write or admin role in a section can create/edit tasks there.
+5. **Permission Enforcement**
+   - Backend checks SectionMembership/ProjectMembership for every action (view, edit, create, delete).
+   - Super Admin always has override access.
+6. **User Management UI**
+   - Super Admin can view all users, assign them to projects/sections, and set roles.
+   - Project Admin can manage users within their own projects/sections.
+7. **Audit & Activity Log**
+   - Log all permission changes and assignments for security and traceability.
+
+---
+
+# Plan Modularity & Maintainability
+- Each major feature/phase is in its own section for easy updates.
+- When company requirements change, update only the relevant section (e.g., roles, dashboards, permissions) without rewriting the whole plan.
+- Use clear headings and checklists for each module/feature.
+- Document all new features and changes incrementally, preserving previous content for traceability.
+
+---
+
+## Phase 6: Enterprise & Integration Features
+- **Note:** These features are for future/enterprise expansion. All previous requirements are preserved; this phase is for company-level, integration, and highly customizable features.
+
+### 6.1. Company Profiles
+- [ ] **Backend:** Support for company-specific settings and configuration.
+- [ ] **Frontend:** UI for managing company profile/settings.
+    - **How to implement:** Each company can have its own settings, branding, and preferences.
+
+### 6.2. Project Templates
+- [ ] **Backend:** Support for reusable project templates (industry-specific).
+- [ ] **Frontend:** UI for selecting/applying templates when creating a new project.
+    - **How to implement:** Admins can create and manage templates for rapid project setup.
+
+### 6.3. Custom Fields
+- [ ] **Backend:** Support for flexible, user-defined fields on projects, tasks, etc.
+- [ ] **Frontend:** UI for adding/editing custom fields.
+    - **How to implement:** Allow admins to define extra fields as needed for their workflow.
+
+### 6.4. Advanced Reporting
+- [ ] **Backend:** Endpoints for company-specific and advanced reports.
+- [ ] **Frontend:** UI for generating and viewing advanced reports.
+    - **How to implement:** Support custom queries, charts, and export options.
+
+### 6.5. API Integration
+- [ ] **Backend:** API endpoints for integration with external systems.
+- [ ] **Frontend:** UI for managing API keys, webhooks, or integrations.
+    - **How to implement:** Allow companies to connect with other tools and automate workflows.
+
+---
+
+1. Audit Logging for Permission Changes
+- Backend:
+    - In membershipController and any endpoint that changes user roles, project/section memberships, or access levels, add logic to log every change to an audit log table/model.
+        - Log: who made the change, what was changed (before/after), when, and on which user/project/section.
+        - Example: When a Project Admin adds a user to a section with read_write, log the admin, the user, the section, the old access (if any), and the new access.
+    - Ensure audit log entries cannot be edited or deleted (append-only for security).
+    - Create/finalize an endpoint for Super Admin to fetch and filter audit logs (e.g., /api/audit/logs).
+- Frontend:
+    - Add an Audit Log page/component, visible only to Super Admin, to view/filter/search audit logs.
+- Testing:
+    - Change roles/memberships as Super Admin and Project Admin, verify logs are created.
+    - Try to edit/delete logs (should not be possible).
+    - Super Admin can view all logs; others cannot.
+- Acceptance:
+    - All permission changes (add/remove/change role or access) are logged with full details.
+    - Only Super Admin can view audit logs.
+    - Audit logs are append-only and tamper-proof.
+
+2. Project Admin Managing Users Within Their Own Projects/Sections
+- Backend:
+    - In membershipController and related endpoints, enforce that Project Admins can only add/remove/change access for users in projects where they are admin.
+    - Project Admins can only manage section memberships (assign read_only/read_write/admin) for sections in their own projects.
+    - Super Admin can manage all projects/sections/users without restriction.
+    - Middleware must check: if user is Project Admin, only allow membership changes for their own project/sections.
+- Frontend:
+    - In project/section member management UI, only show add/remove/change access options to Project Admins for their own projects/sections.
+    - Hide/disable user management UI for Project Admins on projects/sections they do not admin.
+    - Super Admin sees all management options everywhere.
+- Testing:
+    - As Project Admin, try to add/remove/change access for users in your own project/sections (should work).
+    - As Project Admin, try to manage users in other projects/sections (should be denied in UI and backend).
+    - As Super Admin, test all management actions everywhere (should always work).
+- Acceptance:
+    - Project Admins can only manage users and access in their own projects/sections.
+    - Super Admin can manage all users, projects, and sections.
+    - No Project Admin can affect users or access in projects/sections they do not admin.
+    - All UI and API actions are protected accordingly.

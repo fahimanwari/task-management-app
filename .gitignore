@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Backup files
+*.backup
+
+# Log files
+*.log
+full-log.txt
+server-debug.log
+backend.log
+frontend.log
+ngrep.log
+
+# Build output
+dist/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.vscode/
+.idea/
+
+# SQLite (unused but present)
+*.sqlite3
+*.sqlite
+
+# Temporary files
+*.tmp
+*.temp
+
+# Secrets
+github.txt
+
+# Cookies / session dumps
+cookies.txt
+cookies_new.txt
+*cookies*.txt
+
+# Tunnel runtime files
+.tunnel_backend.pid
+.tunnel_backend.log
+.tunnel_frontend.pid
+.tunnel_frontend.log
+.online_urls.txt

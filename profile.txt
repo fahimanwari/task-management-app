@@ -1,0 +1,28 @@
+
+
+
+users with read and wire users can chat and can open the chat and can chat to the project he has access 
+
+
+
+okay for user read only he shuld not send messages 
+as i can see now he can type as he send that message it say erero
+for better user exparience
+it sould not even can type in the chat 
+so befor doing any thing it should not has access 
+am i roght 
+please see in deep how it now works and implmnted and how you can make it better
+ please see the curent codebases how it is works and implented and how you can fix it in a standard way 
+
+
+
+
+
+users with read only can open the chat and can only see what others do  as it is a read only user
+
+each time a user go to the chat it start the new chat  and can not see the old chat messages  as all users that are member of the chat can see each other chats 
+and the sender of the message can mange his sended message 
+
+
+and also fix the mentioned and reply to a message
+
